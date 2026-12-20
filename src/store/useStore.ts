@@ -1,14 +1,8 @@
 import { create } from "zustand";
 import { container } from "../di/container";
+import type { Stop } from "../domain/entities/Stop";
 
-export interface SavedStop {
-  stopId: number;
-  name: string;
-  subName?: string;
-  lat: number;
-  lon: number;
-  notes?: string;
-}
+export type SavedStop = Stop;
 export interface ActiveStop {
   stopId: number;
   name: string;
@@ -69,12 +63,7 @@ export const useStore = create<AppState>((set, get) => ({
     // Zabezpieczenie przed zmianą konta w trakcie odczytu
     if (get().userId !== userId) return;
 
-    set({
-      favoriteStops: favorites.map((stop) => ({
-        ...stop,
-        notes: stop.notes ?? undefined,
-      })),
-    });
+    set({ favoriteStops: favorites });
   },
 
   // Optimistic UI: najpierw aktualizacja ekranu,
@@ -162,7 +151,7 @@ export const useStore = create<AppState>((set, get) => ({
     // Optimistic UI
     set((state) => ({
       favoriteStops: state.favoriteStops.map((stop) =>
-        stop.stopId === stopId ? { ...stop, notes: note } : stop,
+        stop.stopId === stopId ? stop.withNotes(note.trim() || null) : stop,
       ),
     }));
 
@@ -177,7 +166,7 @@ export const useStore = create<AppState>((set, get) => ({
       if (get().userId === userId) {
         set((state) => ({
           favoriteStops: state.favoriteStops.map((stop) =>
-            stop.stopId === stopId ? { ...stop, notes: previousNote } : stop,
+            stop.stopId === stopId ? stop.withNotes(previousNote) : stop,
           ),
         }));
       }

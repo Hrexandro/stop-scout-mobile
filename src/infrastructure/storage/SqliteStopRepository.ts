@@ -2,17 +2,12 @@ import type { Stop } from "../../domain/entities/Stop";
 import { getDatabase } from "./database";
 import type { GeoBoundingBox } from "../../domain/value-objects/GeoBoundingBox";
 import type { IStopRepository } from "../../domain/repositories/IStopRepository";
-interface StopRow {
-  stop_id: number;
-  name: string;
-  sub_name: string | null;
-  lat: number;
-  lon: number;
-}
+import type { SqliteStopRowDto } from "./dto/SqliteStopRowDto";
+import { SqliteStopMapper } from "./mappers/SqliteStopMapper";
 
 export async function saveStop(stop: Stop): Promise<void> {
   const db = await getDatabase();
-
+  const row = SqliteStopMapper.toRow(stop);
   await db.runAsync(
     `INSERT INTO stops (stop_id, name, sub_name, lat, lon)
      VALUES (?, ?, ?, ?, ?)
@@ -21,14 +16,14 @@ export async function saveStop(stop: Stop): Promise<void> {
        sub_name = excluded.sub_name,
        lat = excluded.lat,
        lon = excluded.lon`,
-    [stop.stopId, stop.name, stop.subName ?? null, stop.lat, stop.lon],
+    [row.stop_id, row.name, row.sub_name, row.lat, row.lon],
   );
 }
 
 export async function getStopById(stopId: number): Promise<Stop | null> {
   const db = await getDatabase();
 
-  const row = await db.getFirstAsync<StopRow>(
+  const row = await db.getFirstAsync<SqliteStopRowDto>(
     "SELECT * FROM stops WHERE stop_id = ?",
     [stopId],
   );
@@ -37,13 +32,7 @@ export async function getStopById(stopId: number): Promise<Stop | null> {
     return null;
   }
 
-  return {
-    stopId: row.stop_id,
-    name: row.name,
-    subName: row.sub_name ?? undefined,
-    lat: row.lat,
-    lon: row.lon,
-  };
+  return SqliteStopMapper.toEntity(row);
 }
 
 export async function saveStops(stops: Stop[]): Promise<void> {
@@ -62,12 +51,14 @@ export async function saveStops(stops: Stop[]): Promise<void> {
 
     try {
       for (const stop of stops) {
+        const row = SqliteStopMapper.toRow(stop);
+
         await statement.executeAsync([
-          stop.stopId,
-          stop.name,
-          stop.subName ?? null,
-          stop.lat,
-          stop.lon,
+          row.stop_id,
+          row.name,
+          row.sub_name,
+          row.lat,
+          row.lon,
         ]);
       }
     } finally {
@@ -90,7 +81,7 @@ export async function searchStops(query: string): Promise<Stop[]> {
 
   const search = `%${query.trim()}%`;
 
-  const rows = await db.getAllAsync<StopRow>(
+  const rows = await db.getAllAsync<SqliteStopRowDto>(
     `SELECT stop_id, name, sub_name, lat, lon
      FROM stops
      WHERE name LIKE ? OR sub_name LIKE ?
@@ -99,13 +90,7 @@ export async function searchStops(query: string): Promise<Stop[]> {
     [search, search],
   );
 
-  return rows.map((row) => ({
-    stopId: row.stop_id,
-    name: row.name,
-    subName: row.sub_name ?? undefined,
-    lat: row.lat,
-    lon: row.lon,
-  }));
+  return rows.map(SqliteStopMapper.toEntity);
 }
 
 export async function getStopsInBounds(
@@ -115,7 +100,7 @@ export async function getStopsInBounds(
 
   const db = await getDatabase();
 
-  const rows = await db.getAllAsync<StopRow>(
+  const rows = await db.getAllAsync<SqliteStopRowDto>(
     `SELECT stop_id, name, sub_name, lat, lon
      FROM stops
      WHERE lat BETWEEN ? AND ?
@@ -124,13 +109,7 @@ export async function getStopsInBounds(
     [south, north, west, east],
   );
 
-  return rows.map((row) => ({
-    stopId: row.stop_id,
-    name: row.name,
-    subName: row.sub_name ?? undefined,
-    lat: row.lat,
-    lon: row.lon,
-  }));
+  return rows.map(SqliteStopMapper.toEntity);
 }
 
 export class SqliteStopRepository implements IStopRepository {

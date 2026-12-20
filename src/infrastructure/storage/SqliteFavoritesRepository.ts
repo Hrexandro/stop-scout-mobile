@@ -2,15 +2,8 @@ import { getDatabase } from "./database";
 import type { Stop } from "../../domain/entities/Stop";
 import type { FavoriteStop } from "../../domain/entities/FavoriteStop";
 import type { IFavoritesRepository } from "../../domain/repositories/IFavoritesRepository";
-
-interface FavoriteRow {
-  stop_id: number;
-  name: string;
-  sub_name: string | null;
-  lat: number;
-  lon: number;
-  notes: string | null;
-}
+import type { SqliteStopRowDto } from "./dto/SqliteStopRowDto";
+import { SqliteStopMapper } from "./mappers/SqliteStopMapper";
 
 // Dodawanie przystanku do ulubionych danego użytkownika.
 export async function addFavorite(
@@ -47,7 +40,7 @@ export async function getUserFavorites(
 ): Promise<FavoriteStop[]> {
   const db = await getDatabase();
 
-  const rows = await db.getAllAsync<FavoriteRow>(
+  const rows = await db.getAllAsync<SqliteStopRowDto>(
     `SELECT
        s.stop_id,
        s.name,
@@ -62,14 +55,7 @@ export async function getUserFavorites(
     [userId],
   );
 
-  return rows.map((row) => ({
-    stopId: row.stop_id,
-    name: row.name,
-    subName: row.sub_name ?? undefined,
-    lat: row.lat,
-    lon: row.lon,
-    notes: row.notes,
-  }));
+  return rows.map(SqliteStopMapper.toEntity);
 }
 
 export async function updateFavoriteNote(

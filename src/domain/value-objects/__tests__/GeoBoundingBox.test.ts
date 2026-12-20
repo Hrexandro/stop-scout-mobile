@@ -4,6 +4,14 @@ import { Coordinates } from "../Coordinates";
 import { GeoBoundingBox } from "../GeoBoundingBox";
 
 describe("GeoBoundingBox", () => {
+  test("wyświetla znaczniki od poziomu przybliżenia 15", () => {
+    const distant = new GeoBoundingBox(54.3, 18.5, 54.4, 18.7, 14);
+    const close = new GeoBoundingBox(54.3, 18.5, 54.4, 18.7, 15);
+
+    expect(distant.shouldRenderMarkers()).toBe(false);
+    expect(close.shouldRenderMarkers()).toBe(true);
+  });
+
   test("tworzy poprawny obszar mapy", () => {
     const bounds = new GeoBoundingBox(54.3, 18.5, 54.4, 18.7);
 

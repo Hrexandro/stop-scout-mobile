@@ -1,4 +1,6 @@
 import type { Stop } from "../../domain/entities/Stop";
+import type { ZtmStopDto } from "./dto/ZtmStopDto";
+import { ZtmApiMapper } from "./mappers/ZtmApiMapper";
 
 const STOPS_URL =
   "https://ckan.multimediagdansk.pl/dataset/c24aa637-3619-4dc2-a171-a23eec8f2172/resource/4c4025f0-01bf-41f7-a39f-d156d201b82b/download/stops.json";
@@ -14,7 +16,7 @@ interface ApiStop {
 
 interface ApiStopsForDate {
   lastUpdate: string;
-  stops: ApiStop[];
+  stops: ZtmStopDto[];
 }
 
 export async function fetchStopsFromApi(): Promise<Stop[]> {
@@ -52,31 +54,11 @@ export async function fetchStopsFromApi(): Promise<Stop[]> {
 
   const apiStops = data[selectedDate].stops;
 
-  console.log(
-    `Wybrano dane ZTM z ${selectedDate}: ${apiStops.length} przystanków`,
-  );
-
-  // Zamieniamy dane z API na naszą encję Stop.
   return apiStops.flatMap((stop): Stop[] => {
-    const name = (stop.stopName ?? stop.stopDesc ?? "").trim();
-
-    if (
-      !Number.isInteger(stop.stopId) ||
-      !name ||
-      !Number.isFinite(stop.stopLat) ||
-      !Number.isFinite(stop.stopLon)
-    ) {
+    try {
+      return [ZtmApiMapper.toStopEntity(stop)];
+    } catch {
       return [];
     }
-
-    return [
-      {
-        stopId: stop.stopId,
-        name,
-        subName: stop.subName == null ? undefined : String(stop.subName),
-        lat: stop.stopLat,
-        lon: stop.stopLon,
-      },
-    ];
   });
 }

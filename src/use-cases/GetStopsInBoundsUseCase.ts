@@ -6,6 +6,9 @@ export class GetStopsInBoundsUseCase {
   constructor(private readonly stopRepository: IStopRepository) {}
 
   async execute(bounds: GeoBoundingBox): Promise<Stop[]> {
+    if (!bounds.shouldRenderMarkers()) {
+      return [];
+    }
     return this.stopRepository.getInBounds(bounds);
   }
 }

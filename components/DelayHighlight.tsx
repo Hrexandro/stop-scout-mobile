@@ -3,14 +3,12 @@ import { Animated, StyleSheet } from "react-native";
 import { DepartureDelay } from "../src/domain/value-objects/DepartureDelay";
 
 interface DelayHighlightProps {
-  delayInSeconds: number | null | undefined;
+  delay: DepartureDelay;
 }
 
 export default function DelayHighlight({
-  delayInSeconds,
+  delay: delayInfo,
 }: DelayHighlightProps) {
-  const delayInfo = new DepartureDelay(delayInSeconds);
-
   const opacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {

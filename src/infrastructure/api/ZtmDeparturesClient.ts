@@ -1,17 +1,8 @@
-export interface ZtmDeparture {
-  id: string;
-  routeId: number;
-  routeShortName?: string;
-  headsign: string;
-  estimatedTime: string;
-  theoreticalTime: string;
-  delayInSeconds: number | null;
-  status: "REALTIME" | "SCHEDULED";
-}
+import type { ZtmDepartureDto } from "./dto/ZtmDepartureDto";
 
 export async function fetchDeparturesFromApi(
   stopId: number,
-): Promise<ZtmDeparture[]> {
+): Promise<ZtmDepartureDto[]> {
   if (!Number.isInteger(stopId) || stopId <= 0) {
     throw new Error("Nieprawidłowy identyfikator przystanku.");
   }
@@ -24,7 +15,13 @@ export async function fetchDeparturesFromApi(
     throw new Error(`Błąd API ZTM: ${response.status}`);
   }
 
-  const data: unknown = await response.json();
+  const body = await response.text();
+
+  if (!body.trim()) {
+    return [];
+  }
+
+  const data: unknown = JSON.parse(body);
 
   if (
     typeof data !== "object" ||
@@ -35,5 +32,5 @@ export async function fetchDeparturesFromApi(
     throw new Error("Nieprawidłowa struktura odjazdów ZTM.");
   }
 
-  return data.departures as ZtmDeparture[];
+  return data.departures as ZtmDepartureDto[];
 }

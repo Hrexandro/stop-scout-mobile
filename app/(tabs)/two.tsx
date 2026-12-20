@@ -106,7 +106,7 @@ export default function MapTabScreen() {
       const requestNumber = ++boundsRequestRef.current;
 
       // Przy małym przybliżeniu nie pokazujemy pinezek.
-      if (message.zoom < 15) {
+      if (message.zoom < GeoBoundingBox.MIN_ZOOM_FOR_MARKERS) {
         webViewRef.current?.injectJavaScript("window.renderStops([]); true;");
         return;
       }
@@ -117,6 +117,7 @@ export default function MapTabScreen() {
         message.west,
         message.north,
         message.east,
+        message.zoom,
       );
 
       const stops = await container.getStopsInBoundsUseCase.execute(bounds);
@@ -125,9 +126,17 @@ export default function MapTabScreen() {
       // już przesunąć mapę w inne miejsce.
       if (requestNumber !== boundsRequestRef.current) return;
 
-      // Przekazujemy przystanki do Leafleta.
+      // Przygotowujemy dane przystanków dla Leafleta.
+      const mapStops = stops.map((stop) => ({
+        stopId: stop.stopId,
+        name: stop.name,
+        subName: stop.subName,
+        lat: stop.coordinates.latitude,
+        lon: stop.coordinates.longitude,
+      }));
+
       webViewRef.current?.injectJavaScript(
-        `window.renderStops(${JSON.stringify(stops)}); true;`,
+        `window.renderStops(${JSON.stringify(mapStops)}); true;`,
       );
 
       console.log(`Mapa: znaleziono ${stops.length} przystanków.`);

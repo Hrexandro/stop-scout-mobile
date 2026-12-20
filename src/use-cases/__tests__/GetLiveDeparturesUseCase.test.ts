@@ -1,20 +1,17 @@
 /// <reference types="jest" />
 
-import type { Departure } from "../../domain/entities/Departure";
+import { Departure } from "../../domain/entities/Departure";
 import type { IDeparturesRepository } from "../../domain/repositories/IDeparturesRepository";
 import { GetLiveDeparturesUseCase } from "../GetLiveDeparturesUseCase";
 
 const FIXED_TIME = new Date("2026-10-18T12:00:00.000Z");
 
-function makeDeparture(id: string, estimatedTime: string): Departure {
-  return {
-    id,
-    routeId: 8,
-    headsign: "Głęboka",
-    estimatedTime,
-    theoreticalTime: estimatedTime,
-    delayInSeconds: 0,
-  };
+function makeDeparture(
+  id: string,
+  estimatedTime: string,
+  theoreticalTime = estimatedTime,
+): Departure {
+  return new Departure(id, 8, "Głęboka", theoreticalTime, estimatedTime, 0);
 }
 
 describe("GetLiveDeparturesUseCase", () => {
@@ -88,14 +85,16 @@ describe("GetLiveDeparturesUseCase", () => {
   });
   test("uwzględnia estimatedTime zamiast theoreticalTime", async () => {
     repository.getDepartures.mockResolvedValue([
-      {
-        ...makeDeparture("opozniony", "2026-10-18T12:08:00Z"),
-        theoreticalTime: "2026-10-18T11:55:00Z",
-      },
-      {
-        ...makeDeparture("przyspieszony", "2026-10-18T11:57:00Z"),
-        theoreticalTime: "2026-10-18T12:10:00Z",
-      },
+      makeDeparture(
+        "opozniony",
+        "2026-10-18T12:08:00Z",
+        "2026-10-18T11:55:00Z",
+      ),
+      makeDeparture(
+        "przyspieszony",
+        "2026-10-18T11:57:00Z",
+        "2026-10-18T12:10:00Z",
+      ),
       makeDeparture("regularny", "2026-10-18T12:03:00Z"),
     ]);
 

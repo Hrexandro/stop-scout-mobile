@@ -1,11 +1,13 @@
 import { Coordinates } from "./Coordinates";
 
 export class GeoBoundingBox {
+  public static readonly MIN_ZOOM_FOR_MARKERS = 15;
   constructor(
     public readonly south: number,
     public readonly west: number,
     public readonly north: number,
     public readonly east: number,
+    public readonly zoomLevel: number = 15,
   ) {
     if (
       ![south, west, north, east].every(Number.isFinite) ||
@@ -19,7 +21,9 @@ export class GeoBoundingBox {
       throw new Error("Nieprawidłowe granice mapy.");
     }
   }
-
+  public shouldRenderMarkers(): boolean {
+    return this.zoomLevel >= GeoBoundingBox.MIN_ZOOM_FOR_MARKERS;
+  }
   public contains(point: Coordinates): boolean {
     return (
       point.latitude >= this.south &&
@@ -35,7 +39,8 @@ export class GeoBoundingBox {
       this.south === other.south &&
       this.west === other.west &&
       this.north === other.north &&
-      this.east === other.east
+      this.east === other.east &&
+      this.zoomLevel === other.zoomLevel
     );
   }
 }

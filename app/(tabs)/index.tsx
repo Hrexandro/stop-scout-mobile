@@ -206,17 +206,15 @@ export default function HomeScreen() {
       )}
       <FlatList
         data={departures}
-        keyExtractor={(item, index) =>
-          `${item.id}-${item.routeId}-${item.theoreticalTime}-${index}`
-        }
+        keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <DepartureCard
-            routeId={item.routeShortName || item.routeId}
+            routeNumber={item.routeNumber}
             headsign={item.headsign}
             theoreticalTime={formatDepartureTime(
               item.theoreticalTime ?? item.estimatedTime ?? "",
             )}
-            delayInSeconds={item.delayInSeconds}
+            delay={item.delay}
           />
         )}
         ListEmptyComponent={
@@ -224,7 +222,7 @@ export default function HomeScreen() {
             <Text>
               {loading
                 ? "Pobieranie odjazdów..."
-                : "Brak najbliższych odjazdów."}
+                : "Brak danych o najbliższych odjazdach."}
             </Text>
           )
         }

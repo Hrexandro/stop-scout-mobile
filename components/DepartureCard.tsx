@@ -1,30 +1,31 @@
 import { StyleSheet, Text, View } from "react-native";
 import { RouteNumber } from "../src/domain/value-objects/RouteNumber";
 import DelayHighlight from "./DelayHighlight";
+import type { DepartureDelay } from "../src/domain/value-objects/DepartureDelay";
 
 interface DepartureCardProps {
-  routeId: number | string;
+  routeNumber: RouteNumber;
   headsign: string;
   theoreticalTime: string;
-  delayInSeconds: number | null;
+  delay: DepartureDelay;
 }
 
 export default function DepartureCard({
-  routeId,
+  routeNumber,
   headsign,
   theoreticalTime,
-  delayInSeconds,
+  delay,
 }: DepartureCardProps) {
   return (
     <View style={styles.cardContainer}>
       <View style={styles.routeBadge}>
-        <Text style={styles.routeText}>{new RouteNumber(routeId).value}</Text>
+        <Text style={styles.routeText}>{routeNumber.value}</Text>
       </View>
 
       <View style={styles.infoContainer}>
         <Text style={styles.headsign}>{headsign}</Text>
         <Text style={styles.timeText}>Planowo: {theoreticalTime}</Text>
-        <DelayHighlight delayInSeconds={delayInSeconds} />
+        <DelayHighlight delay={delay} />
       </View>
     </View>
   );
